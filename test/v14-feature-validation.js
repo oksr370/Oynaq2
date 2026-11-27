@@ -1,0 +1,18 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const media = fs.readFileSync(path.join(root, 'data', 'media.js'), 'utf8');
+const content = require('../data/v14-content');
+assert(server.includes('scoreRarityAnswers'), 'AI-free rarity scorer missing');
+assert(server.includes("r.game === 'nadir'"), 'free text answer path missing');
+assert(html.includes("nadir: 'txt'"), 'nadir input must be free text');
+assert(!server.includes("g === 'survey' || g === 'nadir'"), 'old multiple-choice nadir scoring remains');
+assert(html.includes('Kareden Filmi Bil'), 'new film title missing');
+assert(media.includes('allTitleTokensMatch'), 'Commons film matching must be strict');
+for (const key of ['TF','QUIZ','LIAR','EMOJI','WYR','ML','CONNECTIONS','BLUFF','BIGGER','SURVEYS']) assert(content[key].length > 0, `missing ${key} expansion`);
+assert(Object.values(content.WORDS).every(x => x.length > 0), 'missing WORDS expansion');
+console.log('V14 AI-free features passed:', Object.fromEntries(Object.entries(content).map(([k,v])=>[k,v.length])));
